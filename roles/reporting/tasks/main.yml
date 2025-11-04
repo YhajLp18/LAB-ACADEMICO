@@ -1,0 +1,42 @@
+---
+# 1. crear carpeta logs en el controlador
+- name: Crear carpeta de logs en el controlador
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/logs"
+    state: directory
+    mode: "0755"
+  run_once: true
+  delegate_to: localhost
+
+# 2. construir la lista de filas a partir de todos los hosts
+#    hostvars te deja leer la variable "reporting_row" que pusimos en cada host
+- name: Construir lista de reporte con todos los hosts
+  ansible.builtin.set_fact:
+    reporting_rows: >-
+      {{
+        (reporting_rows | default([]))
+        +
+        [
+          hostvars[item].reporting_row
+          | default(
+              {
+                "host": item,
+                "so": "desconocido",
+                "ip": "",
+                "grupo": ""
+              }
+            )
+        ]
+      }}
+  loop: "{{ ansible_play_hosts_all }}"
+  run_once: true
+
+# 3. volcar a CSV
+- name: Generar CSV de inventario
+  ansible.builtin.template:
+    src: "report.csv.j2"
+    dest: "{{ playbook_dir }}/logs/inventario-{{ ansible_date_time.date }}-{{ ansible_date_time.time }}.csv"
+  vars:
+    reporting_rows: "{{ reporting_rows | default([]) }}"
+  run_once: true
+  delegate_to: localhost

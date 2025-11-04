@@ -1,0 +1,4 @@
+host,grupo,so,ip
+{% for row in reporting_rows %}
+{{ row.host | default('') }},{{ row.grupo | default('') }},{{ row.so | default('') | replace(',', ' ') }},{{ row.ip | default('') }}
+{% endfor %}

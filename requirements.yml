@@ -1,0 +1,15 @@
+---
+# Collections required by this project
+collections:
+  - name: ansible.windows
+  - name: community.windows
+  - name: ansible.posix
+  - name: community.general
+
+roles:
+  - name: geerlingguy.security
+  - name: geerlingguy.firewall
+  - name: geerlingguy.ntp
+  - name: geerlingguy.docker
+  - name: ansible-lockdown.ubuntu22_cis
+    version: "2.0.2"

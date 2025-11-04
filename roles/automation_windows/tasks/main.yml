@@ -1,0 +1,29 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/automation_windows
+
+- name: Programar tareas en Windows
+  community.windows.win_scheduled_task:
+    name: "{{ item.name }}"
+    actions:
+      - path: "{{ item.action_path }}"
+        arguments: "{{ item.action_args }}"
+    triggers:
+      - type: "{{ item.trigger.type }}"
+        start_boundary: "{{ item.trigger.start_boundary }}"
+    username: "{{ item.user }}"
+    run_level: "{{ item.run_level }}"
+    state: present
+    enabled: yes
+  loop: "{{ win_scheduled_tasks | default([]) }}"
+  when: win_scheduled_tasks | default([]) | length > 0
+
+
+- name: Registrar datos de este host para el reporte
+  ansible.builtin.set_fact:
+     reporting_row: {
+      "host": "{{ inventory_hostname }}",
+      "so": "{{ ansible_os_name | default('Windows') }}",
+      "ip": "{{ ansible_ip_addresses | default([]) | first | default('') }}",
+      "grupo": "win_clients"
+      }

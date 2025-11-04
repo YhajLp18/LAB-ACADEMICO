@@ -1,0 +1,27 @@
+---
+- name: Gestión de clientes Windows para laboratorio académico
+  hosts: win_clients           # <-- unificado
+  gather_facts: no             # acelera; activa si usarás win_* facts
+
+  # Si quieres referenciar collections explícitamente en este play (opcional)
+  collections:
+    - ansible.windows
+    - community.windows
+
+  pre_tasks:
+    - name: Verificar conectividad WinRM
+      ansible.windows.win_powershell:
+        script: 'Write-Output "OK"'
+
+  roles:
+    - base_windows             # (opcional si lo tienes)
+    - processes_windows
+    - users_windows
+    - automation_windows
+    - storage_windows
+    # - security_windows       # sólo si existe
+
+  post_tasks:
+    - name: Resumen OK
+      ansible.builtin.debug:    # Changed from ansible.windows.win_debug
+        msg: "✅ Configuración Windows OK"

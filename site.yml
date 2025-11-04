@@ -1,0 +1,55 @@
+---
+
+- import_playbook: playbooks/manage_ubuntu.yml
+- import_playbook: playbooks/manage_windows.yml
+
+- name: Configuración Ubuntu LTS Server
+  hosts: ubuntu_servers
+  gather_facts: yes
+  roles:
+    - processes_linux
+    - users_linux
+    - automation_linux
+    - storage_linux
+    - geerlingguy.security    # ssh, sudo, fail2ban opcional
+    - geerlingguy.firewall    # ufw
+    - geerlingguy.ntp  
+
+- name: Configuración Windows 11 (Laboratorio Académico)
+  hosts: win_clients
+  gather_facts: yes
+  collections:
+    - ansible.windows
+    - community.windows
+  roles:
+    - processes_windows
+    - users_windows
+    - automation_windows
+    - storage_windows
+    - Windows-11-CIS
+
+# 3. reporte (solo una vez)
+- name: Generar reportes de la ejecución
+  hosts: localhost
+  gather_facts: yes
+  roles:
+    - reporting
+
+- name: Asegurar firewall de Windows
+  ansible.windows.win_firewall:
+    state: enabled
+    profiles:
+      - domain
+      - private
+      - public
+
+- name: Permitir RDP
+  community.windows.win_firewall_rule:
+    name: "Allow RDP"
+    localport: 3389
+    action: allow
+    direction: in
+    protocol: tcp
+    state: present
+    enabled: true
+

@@ -1,0 +1,22 @@
+---
+- name: Gestión de servidores Ubuntu para laboratorio académico
+  hosts: ubuntu_servers
+  gather_facts: yes
+  become: true
+
+  pre_tasks:
+    - name: Verificar conectividad
+      ping:
+
+  roles:
+    - base_linux          # (opcional si lo tienes)
+    - processes_linux
+    - users_linux
+    - automation_linux
+    - storage_linux
+    # - security_linux     # sólo si el rol existe
+
+  post_tasks:
+    - name: Resumen OK
+      debug:
+        msg: "Play Linux finalizado correctamente en {{ inventory_hostname }}"
